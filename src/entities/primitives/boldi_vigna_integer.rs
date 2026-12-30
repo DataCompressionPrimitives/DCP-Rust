@@ -145,7 +145,11 @@ impl BitStreamSerializable for BoldiVignaInteger {
         }
         bit_output_stream.write_bit(Bit::TRUE)?;
         if remainder < threshold {
-            BitUtil::write_unsigned_long(bit_output_stream, remainder as i64, (bit_count - 1) as usize)
+            BitUtil::write_unsigned_long(
+                bit_output_stream,
+                remainder as i64,
+                (bit_count - 1) as usize,
+            )
         } else {
             BitUtil::write_unsigned_long(
                 bit_output_stream,

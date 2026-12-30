@@ -2,8 +2,8 @@ use num_bigint::{BigInt, Sign};
 use num_traits::Signed;
 
 use crate::entities::bit::BitStreamSerializable;
-use crate::entities::primitives::Boolean;
 use crate::entities::primitives::BigUnsignedInteger;
+use crate::entities::primitives::Boolean;
 use crate::io::{BitInputStream, BitOutputStream};
 use crate::{DcpError, Result};
 
@@ -66,8 +66,7 @@ impl BitStreamSerializable for BigInteger {
         let is_negative = self.integral_value.sign() == Sign::Minus;
         Boolean::new(is_negative).write_to(bit_output_stream)?;
         let magnitude = self.integral_value.abs();
-        BigUnsignedInteger::new(magnitude, self.size_in_bits - 1)?
-            .write_to(bit_output_stream)
+        BigUnsignedInteger::new(magnitude, self.size_in_bits - 1)?.write_to(bit_output_stream)
     }
 }
 

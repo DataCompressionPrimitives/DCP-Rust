@@ -72,9 +72,7 @@ impl GolombInteger {
 
 impl BitStreamSerializable for GolombInteger {
     fn read_from(&self, bit_input_stream: &mut dyn BitInputStream) -> Result<Self> {
-        let quotient = UnaryInteger::default()
-            .read_from(bit_input_stream)?
-            .value();
+        let quotient = UnaryInteger::default().read_from(bit_input_stream)?.value();
         if self.parameter == 1 {
             return Self::new(quotient, self.parameter);
         }

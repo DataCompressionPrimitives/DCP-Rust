@@ -44,7 +44,11 @@ impl RiceInteger {
                 "Rice parameter k must be in range 0-63. k: {parameter}"
             )));
         }
-        let quotient = if parameter == 63 { 0 } else { value >> parameter };
+        let quotient = if parameter == 63 {
+            0
+        } else {
+            value >> parameter
+        };
         quotient
             .checked_add(1)
             .and_then(|base| base.checked_add(parameter as i64))
@@ -66,21 +70,23 @@ impl RiceInteger {
 
 impl BitStreamSerializable for RiceInteger {
     fn read_from(&self, bit_input_stream: &mut dyn BitInputStream) -> Result<Self> {
-        let quotient = UnaryInteger::default()
-            .read_from(bit_input_stream)?
-            .value();
+        let quotient = UnaryInteger::default().read_from(bit_input_stream)?.value();
         if self.parameter == 0 {
             return Self::new(quotient, self.parameter);
         }
         let remainder = BitUtil::read_unsigned_long(bit_input_stream, self.parameter)?;
         if self.parameter == 63 {
             if quotient != 0 {
-                return Err(DcpError::invalid_argument("Rice decoded value out of range."));
+                return Err(DcpError::invalid_argument(
+                    "Rice decoded value out of range.",
+                ));
             }
             return Self::new(remainder, self.parameter);
         }
         if quotient > (i64::MAX >> self.parameter) {
-            return Err(DcpError::invalid_argument("Rice decoded value out of range."));
+            return Err(DcpError::invalid_argument(
+                "Rice decoded value out of range.",
+            ));
         }
         Self::new((quotient << self.parameter) | remainder, self.parameter)
     }

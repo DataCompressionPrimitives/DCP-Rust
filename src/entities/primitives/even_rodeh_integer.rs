@@ -75,15 +75,11 @@ impl BitStreamSerializable for EvenRodehInteger {
                     break;
                 }
                 if value > 63 {
-                    return Err(DcpError::invalid_argument(
-                        "Even-Rodeh value out of range.",
-                    ));
+                    return Err(DcpError::invalid_argument("Even-Rodeh value out of range."));
                 }
                 let bits_to_read = value as usize - 1;
                 if bits_to_read > 62 {
-                    return Err(DcpError::invalid_argument(
-                        "Even-Rodeh value out of range.",
-                    ));
+                    return Err(DcpError::invalid_argument("Even-Rodeh value out of range."));
                 }
                 let next_bits = BitUtil::read_unsigned_long(bit_input_stream, bits_to_read)? as u64;
                 value = ((1u64 << bits_to_read) | next_bits) as i64;

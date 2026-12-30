@@ -72,9 +72,7 @@ impl BitStreamSerializable for LevensteinInteger {
         while bit_input_stream.read_bit()?.value() {
             group_count += 1;
             if group_count > 64 {
-                return Err(DcpError::invalid_argument(
-                    "Levenstein value out of range.",
-                ));
+                return Err(DcpError::invalid_argument("Levenstein value out of range."));
             }
         }
         if group_count == 0 {
@@ -83,12 +81,9 @@ impl BitStreamSerializable for LevensteinInteger {
         let mut state: u64 = 1;
         for _ in 1..group_count {
             if state > 62 {
-                return Err(DcpError::invalid_argument(
-                    "Levenstein value out of range.",
-                ));
+                return Err(DcpError::invalid_argument("Levenstein value out of range."));
             }
-            let next_bits =
-                BitUtil::read_unsigned_long(bit_input_stream, state as usize)? as u64;
+            let next_bits = BitUtil::read_unsigned_long(bit_input_stream, state as usize)? as u64;
             state = (1u64 << state) | next_bits;
         }
         Self::new(state as i64)

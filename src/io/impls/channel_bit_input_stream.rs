@@ -98,9 +98,8 @@ impl<R: Read> BitInputStream for ChannelBitInputStream<R> {
                 self.buffer_length = count;
             }
             let chunk = remaining.min(self.buffer_length - self.buffer_position);
-            destination[destination_offset..destination_offset + chunk].copy_from_slice(
-                &self.buffer[self.buffer_position..self.buffer_position + chunk],
-            );
+            destination[destination_offset..destination_offset + chunk]
+                .copy_from_slice(&self.buffer[self.buffer_position..self.buffer_position + chunk]);
             self.buffer_position += chunk;
             self.metrics.record_bytes_read(chunk as u64);
             destination_offset += chunk;

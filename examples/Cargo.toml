@@ -1,0 +1,17 @@
+[package]
+name = "dcp-rust-examples"
+version = "0.2.0"
+edition = "2021"
+rust-version = "1.70"
+description = "Runnable examples and public-fixture tests for DCP-Rust"
+license = "MIT"
+repository = "https://github.com/DataCompressionPrimitives/DCP-Rust"
+publish = false
+
+[lib]
+name = "dcp_examples"
+path = "src/lib.rs"
+
+[dependencies]
+dcp-rust = { path = ".." }
+flate2 = "1"

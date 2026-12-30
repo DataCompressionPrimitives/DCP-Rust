@@ -1,16 +1,22 @@
 [package]
 name = "dcp-rust"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2021"
 rust-version = "1.70"
 description = "Data Compression Primitives for Rust: streaming bit I/O, variable-length integers, and compression codecs"
 license = "MIT"
-repository = "https://github.com/DataCompressionPrimitives/DCP-rs"
+repository = "https://github.com/DataCompressionPrimitives/DCP-Rust"
 homepage = "https://datacompressionprimitives.github.io/"
 documentation = "https://docs.rs/dcp-rust"
 readme = "README.md"
 keywords = ["compression", "codec", "bitstream", "encoding", "primitives"]
 categories = ["compression", "encoding", "algorithms"]
+autoexamples = false
+
+[workspace]
+members = [".", "examples"]
+default-members = [".", "examples"]
+resolver = "2"
 
 [lib]
 name = "dcp"

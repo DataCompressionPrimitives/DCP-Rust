@@ -34,8 +34,7 @@ impl BitStreamMetrics {
     }
 
     pub fn bits_written(&self) -> u64 {
-        self.bits_written
-            .load(std::sync::atomic::Ordering::Relaxed)
+        self.bits_written.load(std::sync::atomic::Ordering::Relaxed)
     }
 
     pub fn bytes_read(&self) -> u64 {
@@ -71,8 +70,10 @@ impl BitStreamMetrics {
     pub fn record_bytes_read(&self, count: u64) {
         self.bytes_read
             .fetch_add(count, std::sync::atomic::Ordering::Relaxed);
-        self.bits_read
-            .fetch_add(count.saturating_mul(8), std::sync::atomic::Ordering::Relaxed);
+        self.bits_read.fetch_add(
+            count.saturating_mul(8),
+            std::sync::atomic::Ordering::Relaxed,
+        );
     }
 
     pub fn record_bit_write(&self) {
@@ -95,8 +96,10 @@ impl BitStreamMetrics {
     pub fn record_bytes_written(&self, count: u64) {
         self.bytes_written
             .fetch_add(count, std::sync::atomic::Ordering::Relaxed);
-        self.bits_written
-            .fetch_add(count.saturating_mul(8), std::sync::atomic::Ordering::Relaxed);
+        self.bits_written.fetch_add(
+            count.saturating_mul(8),
+            std::sync::atomic::Ordering::Relaxed,
+        );
     }
 
     pub fn record_flush(&self) {

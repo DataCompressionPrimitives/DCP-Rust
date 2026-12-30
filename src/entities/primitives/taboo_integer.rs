@@ -1,6 +1,6 @@
 use crate::entities::bit::{Bit, BitStreamSerializable};
 use crate::entities::entropy::EntropyUtil;
-use crate::entities::primitives::{UnsignedInteger};
+use crate::entities::primitives::UnsignedInteger;
 use crate::io::{BitInputStream, BitOutputStream};
 use crate::{DcpError, Result};
 

@@ -107,9 +107,9 @@ impl BitStreamSerializable for EscapeInteger {
                 })?;
                 continue;
             }
-            let decoded_value = minimum_value.checked_add(chunk).ok_or_else(|| {
-                DcpError::invalid_argument("Escape decoded value out of range.")
-            })?;
+            let decoded_value = minimum_value
+                .checked_add(chunk)
+                .ok_or_else(|| DcpError::invalid_argument("Escape decoded value out of range."))?;
             return Self::new(decoded_value, &self.block_bits);
         }
         Err(DcpError::invalid_argument(

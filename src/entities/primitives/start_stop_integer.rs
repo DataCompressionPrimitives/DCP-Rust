@@ -52,13 +52,16 @@ impl StartStopInteger {
             } else {
                 let range_size = 1i64 << cumulative_width;
                 if !last_stage {
-                    cumulative_offset = cumulative_offset.checked_add(range_size).ok_or_else(
-                        || DcpError::invalid_argument("Start-Stop stage ranges overflow."),
-                    )?;
+                    cumulative_offset =
+                        cumulative_offset.checked_add(range_size).ok_or_else(|| {
+                            DcpError::invalid_argument("Start-Stop stage ranges overflow.")
+                        })?;
                 }
                 maximums[stage_iter] = minimums[stage_iter]
                     .checked_add(range_size - 1)
-                    .ok_or_else(|| DcpError::invalid_argument("Start-Stop stage ranges overflow."))?;
+                    .ok_or_else(|| {
+                        DcpError::invalid_argument("Start-Stop stage ranges overflow.")
+                    })?;
             }
         }
         if integral_value > maximums[maximums.len() - 1] {

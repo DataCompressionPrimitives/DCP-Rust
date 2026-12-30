@@ -5,12 +5,14 @@ pub mod bit_stream_codec;
 pub mod bit_stream_codec_support;
 pub mod bit_stream_serializable;
 pub mod progressive_hint;
+pub mod seekable_chunk_codec;
 
 pub use bit_buffer::BitBuffer;
-pub use bit_stream_codec::BitStreamCodec;
+pub use bit_stream_codec::{BitStreamCodec, BufferingBitStreamCodec};
 pub use bit_stream_codec_support::BitStreamCodecSupport;
 pub use bit_stream_serializable::BitStreamSerializable;
 pub use progressive_hint::ProgressiveHint;
+pub use seekable_chunk_codec::SeekableChunkCodec;
 
 use crate::entities::constants::BITS_IN_A_SEGMENT;
 

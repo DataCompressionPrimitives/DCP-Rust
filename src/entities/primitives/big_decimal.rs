@@ -28,7 +28,9 @@ impl DecimalNumber {
     pub fn parse(text: &str) -> Result<Self> {
         let trimmed = text.trim();
         if trimmed.is_empty() {
-            return Err(DcpError::invalid_argument("Decimal value must not be empty."));
+            return Err(DcpError::invalid_argument(
+                "Decimal value must not be empty.",
+            ));
         }
         let (sign, rest) = if let Some(rest) = trimmed.strip_prefix('-') {
             (Sign::Minus, rest)
@@ -197,16 +199,10 @@ impl BitStreamSerializable for BigDecimal {
     }
 
     fn write_to(&self, bit_output_stream: &mut dyn BitOutputStream) -> Result<()> {
-        BigInteger::new(
-            self.decimal_value.unscaled_value().clone(),
-            self.value_bits,
-        )?
-        .write_to(bit_output_stream)?;
-        BigInteger::new(
-            BigInt::from(self.decimal_value.scale()),
-            self.scale_bits,
-        )?
-        .write_to(bit_output_stream)
+        BigInteger::new(self.decimal_value.unscaled_value().clone(), self.value_bits)?
+            .write_to(bit_output_stream)?;
+        BigInteger::new(BigInt::from(self.decimal_value.scale()), self.scale_bits)?
+            .write_to(bit_output_stream)
     }
 }
 

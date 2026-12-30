@@ -58,8 +58,18 @@ fn unsigned_and_signed_integers_roundtrip() {
         }
     }
     for width in 2..=32 {
-        for value in [0i64, 1, -1, 7, -7, (1i64 << (width - 1)) - 1, -(1i64 << (width - 1)) + 1] {
-            let Ok(signed) = Integer::new(value, width) else { continue };
+        for value in [
+            0i64,
+            1,
+            -1,
+            7,
+            -7,
+            (1i64 << (width - 1)) - 1,
+            -(1i64 << (width - 1)) + 1,
+        ] {
+            let Ok(signed) = Integer::new(value, width) else {
+                continue;
+            };
             roundtrip(&Integer::with_size(width).unwrap(), &signed);
             assert_eq!(signed.value(), value);
         }
@@ -73,7 +83,10 @@ fn unsigned_and_signed_integers_roundtrip() {
 fn var_unsigned_integer_roundtrips() {
     let value = UnsignedInteger::new(0xABC, 12).unwrap();
     let var = VarUnsignedInteger::new(value, 8).unwrap();
-    roundtrip(&VarUnsignedInteger::new(UnsignedInteger::with_size(12).unwrap(), 8).unwrap(), &var);
+    roundtrip(
+        &VarUnsignedInteger::new(UnsignedInteger::with_size(12).unwrap(), 8).unwrap(),
+        &var,
+    );
     assert_eq!(var.size_in_bits(), 12);
     assert!(VarUnsignedInteger::new(UnsignedInteger::with_size(8).unwrap(), 4).is_err());
     assert!(VarUnsignedInteger::new(UnsignedInteger::with_size(8).unwrap(), 8).is_err());
@@ -93,7 +106,13 @@ fn base128_varints_match_protobuf_vectors() {
     let bytes = output.into_bytes().unwrap();
     assert_eq!(bytes, vec![0x01]);
     let mut input = ByteArrayBitInputStream::new(&bytes);
-    assert_eq!(Base128Varint::of_signed(0).read_from(&mut input).unwrap().value(), -1);
+    assert_eq!(
+        Base128Varint::of_signed(0)
+            .read_from(&mut input)
+            .unwrap()
+            .value(),
+        -1
+    );
 }
 
 #[test]
@@ -110,7 +129,10 @@ fn unary_and_golomb_family_encodings_and_roundtrips() {
         for value in [0i64, 1, 2, 3, 4, 5, 8, 13, 31, 100] {
             let item = GolombInteger::new(value, parameter).unwrap();
             roundtrip(&GolombInteger::new(0, parameter).unwrap(), &item);
-            assert_eq!(item.get_size_in_bits().unwrap() as usize, bit_string(&item).len());
+            assert_eq!(
+                item.get_size_in_bits().unwrap() as usize,
+                bit_string(&item).len()
+            );
         }
     }
 
@@ -124,7 +146,10 @@ fn unary_and_golomb_family_encodings_and_roundtrips() {
             let rice = RiceInteger::new(value, parameter).unwrap();
             roundtrip(&RiceInteger::new(0, parameter).unwrap(), &rice);
             let adaptive = AdaptiveRiceInteger::new(value, parameter).unwrap();
-            roundtrip(&AdaptiveRiceInteger::with_parameter(parameter).unwrap(), &adaptive);
+            roundtrip(
+                &AdaptiveRiceInteger::with_parameter(parameter).unwrap(),
+                &adaptive,
+            );
         }
     }
     assert!(ExponentialGolombInteger::new(5, 64).is_err());
@@ -140,28 +165,58 @@ fn elias_fibonacci_and_boldi_vigna_roundtrip() {
     assert_eq!(bit_string(&FibonacciInteger::new(0).unwrap()), "11");
     assert_eq!(bit_string(&FibonacciInteger::new(1).unwrap()), "011");
 
-    let values = [0i64, 1, 2, 3, 4, 5, 7, 8, 13, 21, 34, 100, 1000, i64::MAX / 2];
+    let values = [
+        0i64,
+        1,
+        2,
+        3,
+        4,
+        5,
+        7,
+        8,
+        13,
+        21,
+        34,
+        100,
+        1000,
+        i64::MAX / 2,
+    ];
     for value in values {
         let gamma = EliasGammaInteger::new(value).unwrap();
         roundtrip(&EliasGammaInteger::default(), &gamma);
-        assert_eq!(gamma.get_size_in_bits().unwrap() as usize, bit_string(&gamma).len());
+        assert_eq!(
+            gamma.get_size_in_bits().unwrap() as usize,
+            bit_string(&gamma).len()
+        );
 
         let delta = EliasDeltaInteger::new(value).unwrap();
         roundtrip(&EliasDeltaInteger::default(), &delta);
-        assert_eq!(delta.get_size_in_bits().unwrap() as usize, bit_string(&delta).len());
+        assert_eq!(
+            delta.get_size_in_bits().unwrap() as usize,
+            bit_string(&delta).len()
+        );
 
         let omega = EliasOmegaInteger::new(value).unwrap();
         roundtrip(&EliasOmegaInteger::default(), &omega);
-        assert_eq!(omega.get_size_in_bits().unwrap() as usize, bit_string(&omega).len());
+        assert_eq!(
+            omega.get_size_in_bits().unwrap() as usize,
+            bit_string(&omega).len()
+        );
 
         let fib = FibonacciInteger::new(value).unwrap();
         roundtrip(&FibonacciInteger::default(), &fib);
-        assert_eq!(fib.get_size_in_bits().unwrap() as usize, bit_string(&fib).len());
+        assert_eq!(
+            fib.get_size_in_bits().unwrap() as usize,
+            bit_string(&fib).len()
+        );
 
         for parameter in 1..=5 {
             let bv = BoldiVignaInteger::new(value, parameter).unwrap();
             roundtrip(&BoldiVignaInteger::new(0, parameter).unwrap(), &bv);
-            assert_eq!(bv.get_size_in_bits().unwrap() as usize, bit_string(&bv).len());
+            assert_eq!(
+                bv.get_size_in_bits().unwrap() as usize,
+                bit_string(&bv).len()
+            );
         }
     }
 }
@@ -174,7 +229,10 @@ fn comma_escape_even_rodeh_levenstein_start_stop_taboo_roundtrip() {
         for value in [0i64, 1, 2, 3, 7, 15, 40, 100] {
             let item = CommaInteger::new(value, chunk).unwrap();
             roundtrip(&CommaInteger::new(0, chunk).unwrap(), &item);
-            assert_eq!(item.get_size_in_bits().unwrap() as usize, bit_string(&item).len());
+            assert_eq!(
+                item.get_size_in_bits().unwrap() as usize,
+                bit_string(&item).len()
+            );
         }
     }
 
@@ -187,7 +245,10 @@ fn comma_escape_even_rodeh_levenstein_start_stop_taboo_roundtrip() {
                     continue;
                 }
                 roundtrip(&EscapeInteger::new(0, &blocks).unwrap(), &item);
-                assert_eq!(item.get_size_in_bits().unwrap() as usize, bit_string(&item).len());
+                assert_eq!(
+                    item.get_size_in_bits().unwrap() as usize,
+                    bit_string(&item).len()
+                );
             }
         }
     }
@@ -197,7 +258,10 @@ fn comma_escape_even_rodeh_levenstein_start_stop_taboo_roundtrip() {
     for value in [0i64, 1, 2, 3, 4, 5, 7, 8, 15, 16, 100, 1 << 20] {
         let item = EvenRodehInteger::new(value).unwrap();
         roundtrip(&EvenRodehInteger::default(), &item);
-        assert_eq!(item.get_size_in_bits().unwrap() as usize, bit_string(&item).len());
+        assert_eq!(
+            item.get_size_in_bits().unwrap() as usize,
+            bit_string(&item).len()
+        );
     }
 
     assert_eq!(bit_string(&LevensteinInteger::new(1).unwrap()), "10");
@@ -205,14 +269,23 @@ fn comma_escape_even_rodeh_levenstein_start_stop_taboo_roundtrip() {
     for value in [0i64, 1, 2, 3, 4, 7, 8, 15, 16, 100, 1 << 20] {
         let item = LevensteinInteger::new(value).unwrap();
         roundtrip(&LevensteinInteger::default(), &item);
-        assert_eq!(item.get_size_in_bits().unwrap() as usize, bit_string(&item).len());
+        assert_eq!(
+            item.get_size_in_bits().unwrap() as usize,
+            bit_string(&item).len()
+        );
     }
 
     for steps in [vec![1usize, 1], vec![1, 2, 3], vec![0, 2, 4], vec![4]] {
         for value in [0i64, 1, 2, 3, 4, 7, 8, 15, 31, 100] {
             if let Ok(item) = StartStopInteger::new(value, &steps) {
-                roundtrip(&StartStopInteger::with_default_value(&steps).unwrap(), &item);
-                assert_eq!(item.get_size_in_bits().unwrap() as usize, bit_string(&item).len());
+                roundtrip(
+                    &StartStopInteger::with_default_value(&steps).unwrap(),
+                    &item,
+                );
+                assert_eq!(
+                    item.get_size_in_bits().unwrap() as usize,
+                    bit_string(&item).len()
+                );
             }
         }
     }
@@ -226,7 +299,10 @@ fn comma_escape_even_rodeh_levenstein_start_stop_taboo_roundtrip() {
                 let pattern_template = TabooInteger::new(0, item.taboo_pattern()).unwrap();
                 let _ = template;
                 roundtrip(&pattern_template, &item);
-                assert_eq!(item.get_size_in_bits().unwrap() as usize, bit_string(&item).len());
+                assert_eq!(
+                    item.get_size_in_bits().unwrap() as usize,
+                    bit_string(&item).len()
+                );
             }
         }
     }
@@ -234,7 +310,15 @@ fn comma_escape_even_rodeh_levenstein_start_stop_taboo_roundtrip() {
 
 #[test]
 fn decimal_big_integers_and_big_decimal_roundtrip() {
-    for value in [0.0f64, -0.0, 1.0, -1.5, 3.141592653589793, f64::INFINITY, f64::NAN] {
+    for value in [
+        0.0f64,
+        -0.0,
+        1.0,
+        -1.5,
+        std::f64::consts::PI,
+        f64::INFINITY,
+        f64::NAN,
+    ] {
         let decimal = Decimal::from_f64(value).unwrap();
         let template = Decimal::default();
         roundtrip(&template, &decimal);
@@ -258,7 +342,10 @@ fn decimal_big_integers_and_big_decimal_roundtrip() {
     roundtrip(&BigInteger::with_size(96).unwrap(), &signed);
 
     assert_eq!(DecimalNumber::parse("-12.3400").unwrap().scale(), 4);
-    assert_eq!(DecimalNumber::parse("1.23e3").unwrap().to_plain_string(), "1230");
+    assert_eq!(
+        DecimalNumber::parse("1.23e3").unwrap().to_plain_string(),
+        "1230"
+    );
     let big_decimal = BigDecimal::parse("123.45", 24, 8).unwrap();
     let template = BigDecimal::with_sizes(24, 8).unwrap();
     roundtrip(&template, &big_decimal);

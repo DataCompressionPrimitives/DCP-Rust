@@ -59,7 +59,10 @@ impl Base128Varint {
     }
 
     pub const fn of_signed(value: i64) -> Self {
-        Self { value, signed: true }
+        Self {
+            value,
+            signed: true,
+        }
     }
 
     pub const fn value(&self) -> i64 {

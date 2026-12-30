@@ -1,6 +1,6 @@
 use crate::entities::bit::BitStreamSerializable;
-use crate::entities::primitives::Boolean;
 use crate::entities::entropy::EntropyUtil;
+use crate::entities::primitives::Boolean;
 use crate::entities::primitives::UnsignedInteger;
 use crate::io::{BitInputStream, BitOutputStream};
 use crate::{DcpError, Result};
@@ -249,9 +249,7 @@ impl Decimal {
     }
 
     pub fn from_f32(float_value: f32) -> Result<Self> {
-        Ok(Self::from_integral(DecimalIntegral::from_f32(
-            float_value,
-        )?))
+        Ok(Self::from_integral(DecimalIntegral::from_f32(float_value)?))
     }
 
     pub fn double_value(&self) -> Result<f64> {
@@ -282,10 +280,10 @@ impl BitStreamSerializable for Decimal {
             ));
         }
         let is_negative = Boolean::default().read_from(bit_input_stream)?.value();
-        let exponent_value = UnsignedInteger::read_with_size(bit_input_stream, format.exponent_bits())?
-            .value();
-        let mantissa_value = UnsignedInteger::read_with_size(bit_input_stream, format.mantissa_bits())?
-            .value();
+        let exponent_value =
+            UnsignedInteger::read_with_size(bit_input_stream, format.exponent_bits())?.value();
+        let mantissa_value =
+            UnsignedInteger::read_with_size(bit_input_stream, format.mantissa_bits())?.value();
         Ok(Self::from_integral(DecimalIntegral::new(
             is_negative,
             exponent_value,
@@ -312,7 +310,9 @@ impl PartialEq for Decimal {
 
 impl PartialEq<f64> for Decimal {
     fn eq(&self, other: &f64) -> bool {
-        self.double_value().map(|value| value == *other).unwrap_or(false)
+        self.double_value()
+            .map(|value| value == *other)
+            .unwrap_or(false)
     }
 }
 

@@ -69,7 +69,8 @@ impl BitStreamSerializable for EliasGammaInteger {
             }
             return Self::new(i64::MAX);
         }
-        let remaining_bits = BitUtil::read_unsigned_long(bit_input_stream, leading_zero_bits as usize)?;
+        let remaining_bits =
+            BitUtil::read_unsigned_long(bit_input_stream, leading_zero_bits as usize)?;
         let decoded_value = ((1u64 << leading_zero_bits) | remaining_bits as u64) - 1;
         Self::new(decoded_value as i64)
     }

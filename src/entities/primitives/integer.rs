@@ -1,6 +1,6 @@
 use crate::entities::bit::BitStreamSerializable;
-use crate::entities::primitives::Boolean;
 use crate::entities::entropy::EntropyUtil;
+use crate::entities::primitives::Boolean;
 use crate::entities::primitives::UnsignedInteger;
 use crate::io::{BitInputStream, BitOutputStream};
 use crate::{DcpError, Result};
@@ -67,7 +67,8 @@ impl BitStreamSerializable for Integer {
             )));
         }
         let is_negative = bit_input_stream.read_bit()?.value();
-        let read_integer = UnsignedInteger::read_with_size(bit_input_stream, self.size_in_bits - 1)?;
+        let read_integer =
+            UnsignedInteger::read_with_size(bit_input_stream, self.size_in_bits - 1)?;
         let unsigned_value = read_integer.value();
         let integral_value = if is_negative {
             unsigned_value.wrapping_neg()

@@ -115,7 +115,11 @@ impl BitBuffer {
     }
 
     /// Returns a copy of bits in `[start_index, end_index_exclusive)`.
-    pub fn bits_in_range(&self, start_index: usize, end_index_exclusive: usize) -> Result<Vec<Bit>> {
+    pub fn bits_in_range(
+        &self,
+        start_index: usize,
+        end_index_exclusive: usize,
+    ) -> Result<Vec<Bit>> {
         if end_index_exclusive > self.size_in_bits {
             return Err(DcpError::index_out_of_bounds(format!(
                 "End Index out of bounds. EndIndex: {end_index_exclusive}\n"

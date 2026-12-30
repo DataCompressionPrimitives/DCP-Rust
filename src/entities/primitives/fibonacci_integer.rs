@@ -80,9 +80,7 @@ impl BitStreamSerializable for FibonacciInteger {
         let mut fibonacci_index: usize = 0;
         loop {
             if fibonacci_index > numbers.len() + 1 {
-                return Err(DcpError::invalid_argument(
-                    "Fibonacci value out of range.",
-                ));
+                return Err(DcpError::invalid_argument("Fibonacci value out of range."));
             }
             let current_bit_set = bit_input_stream.read_bit()?.value();
             if current_bit_set {
@@ -90,9 +88,7 @@ impl BitStreamSerializable for FibonacciInteger {
                     break;
                 }
                 if fibonacci_index >= numbers.len() {
-                    return Err(DcpError::invalid_argument(
-                        "Fibonacci value out of range.",
-                    ));
+                    return Err(DcpError::invalid_argument("Fibonacci value out of range."));
                 }
                 shifted_value = shifted_value.wrapping_add(numbers[fibonacci_index]);
                 previous_bit_set = true;

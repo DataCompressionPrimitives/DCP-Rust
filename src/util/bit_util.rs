@@ -21,8 +21,7 @@ impl BitUtil {
         }
         let bits_to_write = size_in_bits.min(64);
         for bit_iter in (0..bits_to_write).rev() {
-            bit_output_stream
-                .write_bit(Bit::value_of(((value as u64 >> bit_iter) & 1) != 0))?;
+            bit_output_stream.write_bit(Bit::value_of(((value as u64 >> bit_iter) & 1) != 0))?;
         }
         Ok(())
     }

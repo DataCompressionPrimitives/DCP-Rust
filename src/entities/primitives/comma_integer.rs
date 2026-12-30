@@ -140,11 +140,7 @@ impl BitStreamSerializable for CommaInteger {
         let comma = self.comma_value();
         let base = self.base_value();
         if self.integral_value == 0 {
-            return BitUtil::write_unsigned_long(
-                bit_output_stream,
-                comma,
-                self.chunk_size_in_bits,
-            );
+            return BitUtil::write_unsigned_long(bit_output_stream, comma, self.chunk_size_in_bits);
         }
         let mut remaining = self.integral_value;
         let mut digits = vec![0i64; self.number_of_digits(self.integral_value)];
@@ -164,4 +160,3 @@ impl std::fmt::Display for CommaInteger {
         write!(formatter, "{}", self.integral_value)
     }
 }
-

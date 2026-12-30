@@ -1,5 +1,8 @@
 use dcp::entities::bit::{Bit, BitBuffer, BitStreamCodecSupport};
-use dcp::io::impls::{ByteArrayBitInputStream, ByteArrayBitOutputStream, ChannelBitInputStream, ChannelBitOutputStream};
+use dcp::io::impls::{
+    ByteArrayBitInputStream, ByteArrayBitOutputStream, ChannelBitInputStream,
+    ChannelBitOutputStream,
+};
 use dcp::io::{BitInputStream, BitOutputStream};
 use dcp::util::BitUtil;
 
@@ -57,7 +60,9 @@ fn bit_buffer_big_endian_layout_and_append() {
     assert_eq!(buffer.to_string(), "10110");
     let sub = buffer.sub_buffer(1, 4).unwrap();
     assert_eq!(sub.to_string(), "011");
-    let appended = buffer.append(&BitBuffer::from_bit_string("01").unwrap()).unwrap();
+    let appended = buffer
+        .append(&BitBuffer::from_bit_string("01").unwrap())
+        .unwrap();
     assert_eq!(appended.to_string(), "1011001");
     assert!(buffer.get_bit(5).is_err());
 }

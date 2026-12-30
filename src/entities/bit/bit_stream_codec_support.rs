@@ -21,12 +21,14 @@ impl BitStreamCodecSupport {
         } else if size_in_bits == BITS_IN_A_LONG {
             BitUtil::write_unsigned_long(bit_output_stream, value, size_in_bits)
         } else {
-            BigUnsignedInteger::new(BigInt::from(value), size_in_bits)?
-                .write_to(bit_output_stream)
+            BigUnsignedInteger::new(BigInt::from(value), size_in_bits)?.write_to(bit_output_stream)
         }
     }
 
-    pub fn read_unsigned(bit_input_stream: &mut dyn BitInputStream, size_in_bits: usize) -> Result<i64> {
+    pub fn read_unsigned(
+        bit_input_stream: &mut dyn BitInputStream,
+        size_in_bits: usize,
+    ) -> Result<i64> {
         if size_in_bits <= BITS_IN_A_LONG - 1 {
             return Ok(UnsignedInteger::read_with_size(bit_input_stream, size_in_bits)?.value());
         }
@@ -115,7 +117,9 @@ impl BitStreamCodecSupport {
         bit_input_stream: &mut dyn BitInputStream,
         size_in_bits: usize,
     ) -> Result<i64> {
-        Ok(Integer::with_size(size_in_bits)?.read_from(bit_input_stream)?.value())
+        Ok(Integer::with_size(size_in_bits)?
+            .read_from(bit_input_stream)?
+            .value())
     }
 
     pub fn checked_int_length(hint: Option<i64>, codec_name: &str) -> Result<usize> {
@@ -150,10 +154,7 @@ impl BitStreamCodecSupport {
         Ok(Self::read_signed(bit_input_stream, 32)? as i32)
     }
 
-    pub fn write_double(
-        bit_output_stream: &mut dyn BitOutputStream,
-        value: f64,
-    ) -> Result<()> {
+    pub fn write_double(bit_output_stream: &mut dyn BitOutputStream, value: f64) -> Result<()> {
         Decimal::from_f64(value)?.write_to(bit_output_stream)
     }
 
@@ -188,10 +189,7 @@ impl BitStreamCodecSupport {
         Ok(values)
     }
 
-    pub fn write_bytes(
-        bit_output_stream: &mut dyn BitOutputStream,
-        bytes: &[u8],
-    ) -> Result<()> {
+    pub fn write_bytes(bit_output_stream: &mut dyn BitOutputStream, bytes: &[u8]) -> Result<()> {
         bit_output_stream.write_bytes(bytes)
     }
 
@@ -202,8 +200,7 @@ impl BitStreamCodecSupport {
     ) -> Result<()> {
         Self::validate_byte_count(byte_count)?;
         for byte_iter in 0..byte_count {
-            bit_output_stream
-                .write_byte(((value as u64 >> (8 * byte_iter)) & 0xFF) as u8)?;
+            bit_output_stream.write_byte(((value as u64 >> (8 * byte_iter)) & 0xFF) as u8)?;
         }
         Ok(())
     }
@@ -238,4 +235,3 @@ impl BitStreamCodecSupport {
         Ok(())
     }
 }
-

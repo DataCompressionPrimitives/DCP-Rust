@@ -73,7 +73,10 @@ impl UnsignedInteger {
         bits
     }
 
-    pub fn read_from_bits(bit_input_stream: &mut dyn BitInputStream, size_in_bits: usize) -> Result<Self> {
+    pub fn read_from_bits(
+        bit_input_stream: &mut dyn BitInputStream,
+        size_in_bits: usize,
+    ) -> Result<Self> {
         let bits = bit_input_stream.read_bits(size_in_bits)?;
         Self::from_bits(&bits, size_in_bits)
     }
